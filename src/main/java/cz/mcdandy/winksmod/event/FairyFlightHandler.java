@@ -33,17 +33,13 @@ public final class FairyFlightHandler {
 
     /** Powered flight uses elytra steering plus a reduced rocket-like forward thrust. */
     private static final double POWERED_ACCELERATION = 0.2D;
-    private static final double MAX_POWERED_SPEED = 0.8D;
+    private static final double MAX_POWERED_SPEED = 0.65D;
     private static final double SNEAK_FACTOR = 0.2D;
-    private static final double SPRINT_FACTOR = 1.8D;
+    private static final double SPRINT_FACTOR = 1.2D;
     private static final int HOLD_TICKS = 3;
-    private static final double HOVER_VERTICAL_SPEED = 0.12D;
-
-    /**
-     * What flying costs per block moved: twice what sprinting costs. Vanilla drains {@code 0.1} exhaustion per block
-     * sprinted (see {@code ServerPlayer#checkMovementStatistics}), so flying burns food at double that rate.
-     */
-    private static final double EXHAUSTION_PER_BLOCK = 0.2D;
+    private static final double HOVER_VERTICAL_SPEED = 0.2D;
+    private static final double EXHAUSTION_PER_BLOCK = 0.1D;
+    private static final double HOVER_EXHAUSTION_PER_TICK = 0.02D;
 
     @SubscribeEvent
     public static void onPlayerTickPre(PlayerTickEvent.Pre event) {
@@ -103,10 +99,9 @@ public final class FairyFlightHandler {
             return;
         }
 
-        // A short space press switches modes. Holding space in hover is reserved for ascending.
-        boolean shortJumpTap = tapped && mode != FlightMode.HOVER;
+        // A short press switches modes on release, so it only toggles once. Holding space in hover is reserved for ascending.
         boolean hoverJumpToggle = released && previousJumpHeldTicks < HOLD_TICKS;
-        if (shortJumpTap || hoverJumpToggle) {
+        if (hoverJumpToggle) {
             mode = mode == FlightMode.HOVER ? FlightMode.POWERED : FlightMode.HOVER;
             setFlight(player, transformationType, current, mode);
         }
@@ -131,8 +126,11 @@ public final class FairyFlightHandler {
         player.resetFallDistance();
 
         if (!player.level().isClientSide()) {
-            double speedCost = velocity.length() * (sprintKeyDown(player) ? SPRINT_FACTOR : 1.0D);
-            player.causeFoodExhaustion((float) (EXHAUSTION_PER_BLOCK * speedCost));
+            double exhaustion = EXHAUSTION_PER_BLOCK * velocity.length();
+            if (mode == FlightMode.HOVER) {
+                exhaustion += HOVER_EXHAUSTION_PER_TICK;
+            }
+            player.causeFoodExhaustion((float) exhaustion);
         }
         motion.setWasOnGround(player.onGround());
     }
