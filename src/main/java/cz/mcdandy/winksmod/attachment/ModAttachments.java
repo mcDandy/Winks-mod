@@ -43,6 +43,8 @@ public final class ModAttachments {
             () -> AttachmentType.<Transformation>builder(() -> Transformation.DEFAULT)
                     .serialize(Transformation.CODEC)
                     .sync(Transformation.STREAM_CODEC)
+                    .copyHandler((transformation, holder, provider) -> transformation.withTransformed(false))
+                    .copyOnDeath()
                     .build()
     );
 
