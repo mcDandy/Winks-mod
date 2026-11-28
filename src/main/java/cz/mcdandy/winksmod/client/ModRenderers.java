@@ -51,7 +51,7 @@ public final class ModRenderers {
 
     /** Wings at rest: folded back against the player like elytra on a walking player. */
     private static final float FOLDED_X_ROT = (float) (Math.PI / 12.0);
-    private static final float FOLDED_Z_ROT = (float) (-Math.PI / 12.0);
+    private static final float FOLDED_Z_ROT = 0.0F;
 
     /** Wings in flight: fully deployed and tilted for powered flight or hovering. */
     private static final float OPEN_X_ROT = (float) (Math.PI / 9.0);
