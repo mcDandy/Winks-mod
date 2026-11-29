@@ -4,8 +4,10 @@ import cz.mcdandy.winksmod.attachment.ModAttachments;
 import cz.mcdandy.winksmod.block.ModBlockEntities;
 import cz.mcdandy.winksmod.block.ModBlocks;
 import cz.mcdandy.winksmod.creative.ModCreativeTabs;
+import cz.mcdandy.winksmod.effect.ModEffects;
 import cz.mcdandy.winksmod.entity.ModEntities;
 import cz.mcdandy.winksmod.item.ModItems;
+import cz.mcdandy.winksmod.potion.ModPotions;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -31,6 +33,8 @@ public class WinksMod {
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
+        ModEffects.EFFECTS.register(modEventBus);
+        ModPotions.POTIONS.register(modEventBus);
 
         LOGGER.info("Winks mod initialised");
     }
