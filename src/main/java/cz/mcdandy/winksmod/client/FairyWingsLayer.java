@@ -7,8 +7,10 @@ import cz.mcdandy.winksmod.attachment.Transformation;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.resources.Identifier;
 
@@ -42,12 +44,20 @@ public class FairyWingsLayer extends RenderLayer<AvatarRenderState, PlayerModel>
         float bob = 0.0F;
         if (transformation.flight() == FlightMode.POWERED) {
             double speed = state.getRenderDataOrDefault(ModRenderers.POWERED_SPEED, 0.0D);
-            float speedFactor = (float) Math.max(0.0D, Math.min(1.0D, speed / ModRenderers.MAX_FLIGHT_SPEED));
+            float speedFactor = (float) Math.clamp(speed / ModRenderers.MAX_FLIGHT_SPEED, 0.0D, 1.0D);
             double phase = state.ageInTicks * (0.35D + speedFactor * 0.45D);
             bob = (float) Math.sin(phase) * POWERED_BOB_AMPLITUDE * speedFactor;
         }
         poseStack.translate(0.0F, bob, 0.125F);
-        coloredCutoutModelCopyLayerRender(this.model, WINGS_TEXTURE, poseStack, submitNodeCollector, lightCoords, state, -1, 1);
+        submitNodeCollector.order(1).submitModel(
+                this.model,
+                state,
+                poseStack,
+                RenderTypes.entityTranslucent(WINGS_TEXTURE),
+                lightCoords,
+                LivingEntityRenderer.getOverlayCoords(state, 0.0F),
+                state.outlineColor
+        );
         poseStack.popPose();
     }
 }

@@ -34,9 +34,18 @@ public final class ModAttachments {
                             .build()
             );
 
+    /** Active potion time accumulated toward becoming a fairy; deliberately not copied on death. */
+    public static final Supplier<AttachmentType<FairyTransformationProgress>> FAIRY_TRANSFORMATION_PROGRESS =
+            ATTACHMENT_TYPES.register(
+                    "fairy_transformation_progress",
+                    () -> AttachmentType.<FairyTransformationProgress>builder(() -> FairyTransformationProgress.DEFAULT)
+                            .serialize(FairyTransformationProgress.CODEC)
+                            .build()
+            );
+
     /**
      * The form the player is wearing right now and how that form flies. Synced (so everyone sees the wings), saved
-     * (a fairy stays a fairy over a relog) but <b>not</b> {@code copyOnDeath} — dying always returns them to human.
+     * (a fairy stays a fairy over a relog) and copied on death with only the active transformation cleared.
      */
     public static final Supplier<AttachmentType<Transformation>> TRANSFORMATION = ATTACHMENT_TYPES.register(
             "transformation",
